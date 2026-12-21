@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+node_modules/
+dist/
+logs/
+backups/
+*.backup*
+*.bak
+*-old

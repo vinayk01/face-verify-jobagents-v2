@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI DevOps Monitoring Dashboard</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 25px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+.container { max-width: 1200px; width: 100%; margin: auto; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 25px; }
+h1 { margin: 0; font-size: 25px; }
+button { padding: 11px 18px; border: 0; border-radius: 7px; background: #2563eb; color: white; cursor: pointer; font-weight: bold; }
+button:hover { background: #1d4ed8; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.panel { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 22px; min-width: 0; }
+.overall { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.overall h2 { margin: 0; }
+.status { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+.HEALTHY { background: #14532d; color: #86efac; }
+.WARNING { background: #713f12; color: #fde68a; }
+.CRITICAL { background: #7f1d1d; color: #fecaca; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; width: 100%; }
+.service { overflow-wrap: anywhere; }
+.service h3 { margin-top: 0; }
+.metric { margin-top: 18px; color: #cbd5e1; font-size: 14px; overflow-wrap: anywhere; }
+.metric strong { color: white; }
+.service button { margin-top: 20px; }
+.section-title { margin-top: 0; }
+table { width: 100%; min-width: 650px; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px; border-bottom: 1px solid #334155; text-align: left; }
+th { color: #93c5fd; }
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; }
+.muted { color: #94a3b8; font-size: 13px; }
+#error { color: #fca5a5; margin-bottom: 15px; }
+.logs-output { background: #0b1220; color: #d1d5db; padding: 15px; border-radius: 8px; max-height: 450px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 monospace; min-height: 100px; }
+@media (max-width: 600px) { body { padding: 14px; } h1 { font-size: 20px; } .panel { padding: 15px; } }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div><h1>AI DevOps Monitoring</h1><p class="muted">Face Verification Infrastructure</p></div>
+<button id="refreshBtn" type="button" onclick="loadDashboard()">Refresh Data</button>
+</header>
+<div id="error" role="alert"></div>
+<section class="panel overall">
+<h2>Overall System Health</h2>
+<span id="overallStatus" class="status WARNING">Loading...</span>
+</section>
+<h2>Service Monitoring</h2>
+<section id="services" class="grid"><div class="panel">Loading service data...</div></section>
+
+<section class="panel" id="logsPanel" hidden>
+<div class="overall"><h2 id="logsTitle">Container Logs</h2><button type="button" onclick="closeLogs()">Close</button></div>
+<pre id="logsOutput" class="logs-output">Select a service to view logs.</pre>
+</section>
+
+<section class="panel">
+<h2 class="section-title">Incident History</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Timestamp</th><th>Event</th><th>Component</th><th>Previous</th><th>Current</th></tr></thead>
+<tbody id="incidentTable"><tr><td colspan="5">Loading incidents...</td></tr></tbody>
+</table>
+</div>
+</section>
+<p class="muted" id="lastUpdated">Waiting for first update...</p>
+</div>
+
+<script>
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
+function formatMetric(value) {
+    return value === null || value === undefined
+        ? "Unavailable"
+        : `${Number(value).toFixed(2)}%`;
+}
+
+async function loadDashboard() {
+    const button = document.getElementById("refreshBtn");
+    const errorBox = document.getElementById("error");
+    if (button.disabled) return;
+
+    button.disabled = true;
+    errorBox.textContent = "";
+
+    try {
+        const [statusResponse, incidentResponse] = await Promise.all([
+            fetch("/status"),
+            fetch("/incidents")
+        ]);
+        if (!statusResponse.ok || !incidentResponse.ok) {
+            throw new Error("Dashboard API request failed.");
+        }
+        const statusData = await statusResponse.json();
+        const incidentData = await incidentResponse.json();
+        renderStatus(statusData);
+        renderIncidents(incidentData);
+        document.getElementById("lastUpdated").textContent =
+            "Last updated: " + new Date().toLocaleString();
+    } catch (error) {
+        errorBox.textContent = "Unable to load dashboard: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+// Single renderStatus function: creates the three service cards and their log buttons.
+function renderStatus(data) {
+    const overall = document.getElementById("overallStatus");
+    overall.textContent = data.overall_status;
+    overall.className = "status " + data.overall_status;
+
+    const services = document.getElementById("services");
+    services.innerHTML = data.components.map(item => {
+        const container = item.container || {};
+        const readiness = item.readiness || {};
+        return `
+            <div class="panel service">
+                <h3>${escapeHTML(item.component)}</h3>
+                <span class="status ${escapeHTML(item.health_status)}">${escapeHTML(item.health_status)}</span>
+                <div class="metric">Container: <strong>${escapeHTML(container.status ?? "Unavailable")}</strong></div>
+                <div class="metric">CPU: <strong>${formatMetric(container.cpu_percent)}</strong></div>
+                <div class="metric">Memory: <strong>${formatMetric(container.memory_percent)}</strong></div>
+                <div class="metric">Restart count: <strong>${escapeHTML(container.restart_count ?? "Unavailable")}</strong></div>
+                <div class="metric">Readiness: <strong>${escapeHTML(readiness.detail ?? "Unavailable")}</strong></div>
+                <button type="button" onclick="viewLogs('${escapeHTML(item.component)}')">View Logs</button>
+            </div>
+        `;
+    }).join("");
+}
+
+async function viewLogs(component) {
+    const panel = document.getElementById("logsPanel");
+    const title = document.getElementById("logsTitle");
+    const output = document.getElementById("logsOutput");
+
+    title.textContent = component + " - Latest 100 Logs";
+    panel.hidden = false;
+    output.textContent = "Loading logs...";
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    try {
+        const response = await fetch("/logs/" + encodeURIComponent(component));
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Unable to retrieve logs.");
+        // Logs are untrusted text; textContent prevents them being interpreted as HTML.
+        output.textContent = data.logs || "No logs available.";
+    } catch (error) {
+        output.textContent = "Error loading logs: " + error.message;
+    }
+}
+
+function closeLogs() {
+    document.getElementById("logsPanel").hidden = true;
+}
+
+function renderIncidents(data) {
+    const table = document.getElementById("incidentTable");
+    if (!data.incidents || !data.incidents.length) {
+        table.innerHTML = `<tr><td colspan="5">No incidents recorded.</td></tr>`;
+        return;
+    }
+    table.innerHTML = data.incidents.slice().reverse().map(item => `
+        <tr>
+            <td>${escapeHTML(new Date(item.timestamp).toLocaleString())}</td>
+            <td>${escapeHTML(item.event)}</td>
+            <td>${escapeHTML(item.component)}</td>
+            <td>${escapeHTML(item.previous_status ?? "-")}</td>
+            <td>${escapeHTML(item.current_status)}</td>
+        </tr>
+    `).join("");
+}
+
+loadDashboard();
+setInterval(loadDashboard, 30000);
+</script>
+</body>
+</html>
+

@@ -1,0 +1,83 @@
+{
+  "name": "Vinay Kumar Kommu",
+  "contact": "+91 6302672448 | Hyderabad, India | github.com/vinayk01 | linkedin.com/in/vinay-kumar-027b9a34a",
+  "headline": "AWS DevOps Engineer | Cloud Infrastructure | CI/CD Automation",
+  "summary": "DevOps and Cloud Infrastructure professional with 5+ years of experience in DevOps, cloud operations, infrastructure automation, and CI/CD, supported by earlier experience in system and network administration and .NET application development. Hands-on experience with AWS, Terraform, Docker, Kubernetes, Jenkins, GitHub Actions, GitLab CI/CD, Linux, Python, and Bash. Experienced in application deployments, production troubleshooting, security scanning, monitoring, and REST/JSON-based automation. Based in Hyderabad, India and interested in remote DevOps and Cloud Engineering opportunities.",
+  "experience_years": 5,
+  "target_roles": [
+    "devops engineer", "aws devops engineer", "cloud engineer",
+    "site reliability engineer", "sre", "platform engineer",
+    "devsecops engineer", "infrastructure engineer", "cloud infrastructure engineer"
+  ],
+  "skills": [
+    {"category": "Cloud", "items": ["AWS", "EC2", "VPC", "ECS", "Fargate", "ECR", "ALB", "IAM", "S3", "RDS", "Route 53", "GCP"]},
+    {"category": "Infrastructure as Code", "items": ["Terraform", "Infrastructure provisioning and automation"]},
+    {"category": "Containers", "items": ["Docker", "Docker Compose", "Kubernetes"]},
+    {"category": "CI/CD", "items": ["Jenkins", "GitHub Actions", "GitLab CI/CD", "Maven"]},
+    {"category": "Configuration & Scripting", "items": ["Ansible", "Python", "Bash", "Linux administration"]},
+    {"category": "Security", "items": ["IAM", "RBAC", "AWS Secrets Manager", "KMS", "SAML SSO", "Trivy", "SonarQube"]},
+    {"category": "APIs & Databases", "items": ["REST API integration", "JSON", "PostgreSQL", "MySQL", "Amazon RDS", "Aurora"]},
+    {"category": "AI Application Stack", "items": ["Ollama", "Llama 3.2", "FastAPI", "ONNX Runtime"]},
+    {"category": "HashiCorp (knowledge)", "items": ["Vault", "Consul", "Packer"]}
+  ],
+  "experience": [
+    {
+      "title": "DevOps Engineer",
+      "company": "Dhanush InfoTech",
+      "dates": "Oct 2021 - Present",
+      "bullets": [
+        "Provision and manage AWS cloud infrastructure using Terraform and Infrastructure as Code practices.",
+        "Build and maintain CI/CD pipelines using Jenkins, GitHub Actions, and GitLab CI/CD.",
+        "Automate application deployments and infrastructure configuration using Ansible and shell scripting.",
+        "Manage Docker containers and Kubernetes environments for application deployment and orchestration.",
+        "Work with AWS services including EC2, VPC, IAM, S3, ECR, ECS, ALB, and RDS.",
+        "Support secrets management and cloud security practices; implement pipeline security scanning with Trivy and SonarQube.",
+        "Integrate REST APIs and automate workflows using Python, Bash, and JSON.",
+        "Monitor infrastructure and application health, troubleshoot deployment issues, and support production operations, logs, and backups."
+      ]
+    },
+    {
+      "title": "Technical Trainer",
+      "company": "Synchro Serve",
+      "dates": "Sep 2018 - Sep 2021",
+      "bullets": [
+        "Delivered technical training on AWS services, Linux administration, DevOps practices, CI/CD, version control, and cloud fundamentals.",
+        "Guided learners through hands-on AWS and DevOps workflows, troubleshooting, and certification-oriented learning."
+      ]
+    },
+    {
+      "title": ".NET Developer",
+      "company": "Glow Wormsoft Labs",
+      "dates": "Aug 2016 - Aug 2018",
+      "bullets": [
+        "Developed application modules using ASP.NET MVC, C#, and SQL Server.",
+        "Optimized APIs and database queries to improve application performance and reliability."
+      ]
+    },
+    {
+      "title": "System & Network Administrator",
+      "company": "Chirala Engineering College",
+      "dates": "Aug 2008 - Jul 2016",
+      "bullets": [
+        "Managed institution-wide IT infrastructure, system reliability, network operations, routing, and backup diagnostics.",
+        "Implemented network security standards and supported infrastructure troubleshooting and administration."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Face Verification Application",
+      "bullets": [
+        "Deployed a Docker Compose-based application integrating React, FastAPI, PostgreSQL, and InsightFace/ONNX Runtime.",
+        "Worked on consent tracking and encrypted face-template storage."
+      ]
+    },
+    {
+      "name": "AI Assistant Integration",
+      "bullets": [
+        "Integrated Ollama Llama 3.2 1B with FastAPI and React to provide an authenticated AI assistant within the application dashboard."
+      ]
+    }
+  ],
+  "education": "B.Tech | Jawaharlal Nehru Technological University Hyderabad (JNTUH) | 2004 - 2008"
+}

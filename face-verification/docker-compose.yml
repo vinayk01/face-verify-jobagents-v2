@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: face
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-face}
+      POSTGRES_DB: face
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U face -d face"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # no "ports": the database is only reachable from other containers
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://face:${DB_PASSWORD:-face}@db:5432/face
+      JWT_SECRET: ${JWT_SECRET:?Run ./scripts/init-env.sh or set JWT_SECRET in .env}
+      TEMPLATE_KEY: ${TEMPLATE_KEY:?Run ./scripts/init-env.sh or set TEMPLATE_KEY in .env}
+      MATCH_THRESHOLD: ${MATCH_THRESHOLD:-0.40}
+      MIN_BLUR_VAR: ${MIN_BLUR_VAR:-0}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+      FACE_LOGIN_ENABLED: ${FACE_LOGIN_ENABLED:-true}
+      FACE_TOKEN_TTL_SECONDS: ${FACE_TOKEN_TTL_SECONDS:-3600}
+      OLLAMA_URL: ${OLLAMA_URL:-http://172.20.215.61:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-180}
+      JOB_AGENT_ENABLED: ${JOB_AGENT_ENABLED:-true}
+      JOB_REFRESH_HOURS: ${JOB_REFRESH_HOURS:-6}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the container reach Ollama running on this server
+    volumes:
+      - insightface_models:/root/.insightface   # face model is downloaded once, then cached
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/openapi.json', timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 20
+      start_period: 300s   # first start downloads the ~300 MB face model
+    # no "ports": only the frontend container talks to it
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  insightface_models:
