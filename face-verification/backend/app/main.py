@@ -10,7 +10,8 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import llm, pipeline
+
+from . import llm, pipeline, knowledge
 from .config import settings
 from .db import Base, engine, get_db
 from .job_agent import models as _job_models  # noqa: F401  (registers the job tables)
@@ -55,7 +56,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="FaceGuard AI", lifespan=lifespan)
 app.include_router(job_router)
-
+app.include_router(knowledge.router)
 
 # --------------------------------------------------
 # Helpers

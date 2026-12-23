@@ -46,4 +46,12 @@ class Settings(BaseSettings):
     job_retention_days: int = 45
 
 
+    # --- Knowledge Base / RAG ---
+    ollama_embedding_model: str = "nomic-embed-text"
+    embedding_dimensions: int = 768
+    knowledge_max_file_bytes: int = 10_000_000
+    knowledge_chunk_size: int = 1200
+    knowledge_chunk_overlap: int = 200
+
+
 settings = Settings()
